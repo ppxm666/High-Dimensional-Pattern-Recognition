@@ -1,5 +1,5 @@
 from datasets.synthetic_data import generate_experiment_data
-from utils.knn import knn_predict
+from sklearn.neighbors import KNeighborsClassifier
 from configs import dimension_sweep as cfg
 from utils.metrics import pair_distance_stats
 import numpy as np
@@ -25,7 +25,9 @@ def val_function():
         X_val = X[val_rows, :dimension]
         y_val = labels[val_rows]
 
-        y_pred = knn_predict(X_train, y_train, X_val, k=5)
+        knn = KNeighborsClassifier(n_neighbors=5, weights="uniform", algorithm="brute", metric="euclidean")
+        knn.fit(X_train, y_train)
+        y_pred = knn.predict(X_val)
         print(f"验证准确率（{dimension}维）:", (y_pred == y_val).mean())
         mean_distance, cv = pair_distance_stats(X_train,left,right)
         print(f"平均距离（{dimension}维）:", mean_distance)
@@ -53,7 +55,9 @@ def test_function():
             X_test = X[test_rows, :dimension]
             y_test = labels[test_rows]
 
-            y_pred = knn_predict(X_train, y_train, X_test, k=cfg.K)
+            knn = KNeighborsClassifier(n_neighbors=cfg.K, weights="uniform", algorithm="brute", metric="euclidean")
+            knn.fit(X_train, y_train)
+            y_pred = knn.predict(X_test)
             test_accuracy = (y_pred == y_test).mean()
             mean_distance, cv = pair_distance_stats(X_train,left,right)
             record = {
@@ -78,4 +82,3 @@ def test_function():
 if __name__ == "__main__":
     # val_function()
     test_function()
-
