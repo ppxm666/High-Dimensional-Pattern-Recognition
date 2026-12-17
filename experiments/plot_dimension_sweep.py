@@ -10,7 +10,6 @@ FIGURE_PATH = PROJECT_ROOT / "figures" / "knn_walkthrough.png"
 
 
 def summarize_results(csv_path):
-    """Group seed-level measurements by dimension and summarize both metrics."""
     by_dimension = {}
     with csv_path.open(newline="", encoding="utf-8-sig") as file:
         for row in csv.DictReader(file):
@@ -30,7 +29,6 @@ def summarize_results(csv_path):
 
 
 def plot_results(dimensions, means, standard_deviations, output):
-    """Plot the mean and one sample standard deviation across seeds."""
     import matplotlib
 
     matplotlib.use("Agg")

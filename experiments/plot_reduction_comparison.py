@@ -11,7 +11,6 @@ METHODS = ("raw", "PCA", "LDA", "known_signal")
 
 
 def summarize_results(csv_path):
-    """先把同一维度、同一种子的四种方法放在一起，再跨种子汇总。"""
     by_dimension = {}
     with csv_path.open(newline="", encoding="utf-8-sig") as file:
         for row in csv.DictReader(file):
@@ -33,7 +32,6 @@ def summarize_results(csv_path):
         for seed, run in sorted(by_dimension[dimension].items()):
             if not all(method in run for method in METHODS):
                 raise ValueError(f"{dimension} 维的种子 {seed} 缺少对照方法")
-            # 每一行对应一个种子，四列分别为 Raw、PCA、LDA、Known signal。
             values.append([run[method] for method in METHODS])
 
         values = np.array(values)
@@ -46,7 +44,6 @@ def summarize_results(csv_path):
 
 
 def plot_results(dimensions, means, standard_deviations, output):
-    """原论文图 2 的左图。比较四种特征表示的 KNN 测试准确率。"""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -54,26 +51,22 @@ def plot_results(dimensions, means, standard_deviations, output):
     from matplotlib import font_manager
     from matplotlib.ticker import NullLocator, PercentFormatter
 
-    # 原论文采用无衬线字体，服务器没有 Arial 时自动选用其他可用字体。
     plt.rcParams["font.sans-serif"] = ["Arial", "Liberation Sans", "DejaVu Sans"]
     font = font_manager.FontProperties().get_name()
     title_size = 9 if font == "DejaVu Sans" else 10.2
 
-    # 左图占原三联图的 181 / 540，高度与实验三保持一致。
     fig = plt.figure(figsize=(181 / 72, 169 / 72))
     ax = fig.add_axes([34 / 181, 34 / 169, 135 / 181, 107 / 169])
     labels = ("Raw", "PCA", "LDA", "Known signal")
     colors = ("#176594", "#B4502A", "#2C7750", "#596974")
     markers = ("o", "s", "^", "none")
     sizes = (2.7, 4.6, 3.3, 0)
-    # 对数刻度展开 10、20、50 维附近的区域。刻度仍然标实际维度。
     ax.set_xscale("log")
     ax.set_xticks(dimensions, [str(d) for d in dimensions])
     ax.xaxis.set_minor_locator(NullLocator())
     margin = (dimensions[-1] / dimensions[0]) ** 0.08 if len(dimensions) > 1 else 2
     ax.set_xlim(dimensions[0] / margin, dimensions[-1] * margin)
 
-    # 数据点、误差棒和刻度共用 dimensions，重合的点保留真实位置。
     lines = []
     for i, label in enumerate(labels):
         line, _, _ = ax.errorbar(
@@ -110,7 +103,6 @@ def plot_results(dimensions, means, standard_deviations, output):
 
 
 def combine_if_ready():
-    """实验二、三分别绘图。两张 PNG 都已生成时，按原论文顺序横向合并。"""
     import matplotlib.image as mpimg
 
     left = FIGURE_PATH.with_name("reduction_comparison.png")
